@@ -1,3 +1,10 @@
+# ============================================
+# MENÚ DE PAUSA (PauseMenuUI)
+# Componente de interfaz que permite pausar la
+# partida, ajustar volumen de música y efectos,
+# cambiar el modo de pantalla, y navegar a
+# reiniciar o al menú principal.
+# ============================================
 extends Node
 class_name PauseMenuUI
 

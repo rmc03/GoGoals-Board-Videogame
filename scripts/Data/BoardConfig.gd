@@ -1,3 +1,10 @@
+# ============================================
+# CONFIGURACIÓN ESTÁTICA DEL TABLERO (BoardConfig)
+# Aísla los datos de configuración del tablero
+# (escaleras, toboganes, casillas de quiz y
+# metadatos ODS) de la lógica del controlador.
+# Aplica el patrón GRASP Bajo Acoplamiento.
+# ============================================
 extends RefCounted
 class_name BoardConfig
 

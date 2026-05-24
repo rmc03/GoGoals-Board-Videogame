@@ -1,3 +1,10 @@
+# ============================================
+# PANEL DE QUIZ (QuizPanelUI)
+# Componente de interfaz que presenta las preguntas
+# sobre los Objetivos de Desarrollo Sostenible (ODS).
+# Muestra opciones de respuesta, retroalimentación
+# visual y emite el resultado al bus de eventos.
+# ============================================
 extends Node
 class_name QuizPanelUI
 

@@ -1,3 +1,9 @@
+# ============================================
+# GESTOR DE AUDIO GLOBAL (AudioManager)
+# Singleton (Autoload) que controla la reproducción
+# de música de fondo y efectos de sonido. Persiste
+# las preferencias de volumen del usuario en disco.
+# ============================================
 extends Node
 
 var music_player: AudioStreamPlayer = AudioStreamPlayer.new()

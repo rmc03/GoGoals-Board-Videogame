@@ -1,3 +1,11 @@
+# ============================================
+# ESCENA PRINCIPAL DEL TABLERO (MainBoard)
+# Orquesta la creación e interconexión de los
+# componentes de juego: GameManager, GameHUD,
+# QuizPanelUI y PauseMenuUI. Conecta el flujo
+# de eventos entre la UI y la lógica de juego
+# a través del bus de eventos global (GameEvents).
+# ============================================
 extends Node2D
 
 const PauseMenuUIScript := preload("res://scripts/UI/Game/PauseMenu.gd")
@@ -122,13 +130,17 @@ func _process(_delta: float) -> void:
 			
 			_prev_player_pos = player_pos
 
+# --- Cableado centralizado del flujo de eventos ---
+# Conecta las señales locales de la UI (dice_requested,
+# answer_selected) y las señales globales del bus de
+# eventos (GameEvents) con sus respectivos handlers.
 func _connect_flow() -> void:
 	game_hud.dice_requested.connect(_on_dice_requested)
 	game_hud.pause_requested.connect(_on_pause_requested)
 	quiz_ui.answer_selected.connect(_on_answer_selected)
-	game_manager.quiz_requested.connect(_on_quiz_requested)
-	game_manager.victory.connect(_on_victory)
-	game_manager.pause_state_changed.connect(_on_pause_state_changed)
+	GameEvents.quiz_requested.connect(_on_quiz_requested)
+	GameEvents.victory.connect(_on_victory)
+	GameEvents.pause_state_changed.connect(_on_pause_state_changed)
 	pause_menu.resume_requested.connect(_on_pause_requested)
 	pause_menu.restart_requested.connect(_on_restart_requested)
 	pause_menu.menu_requested.connect(_on_menu_requested)

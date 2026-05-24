@@ -1,3 +1,11 @@
+# ============================================
+# HUD DEL JUEGO (GameHUD)
+# Componente de interfaz que muestra el estado
+# de la partida: cronómetro, turno activo, botón
+# de dado y retroalimentación visual. Se suscribe
+# al bus de eventos global (GameEvents) para
+# reaccionar a cambios en el ciclo de juego.
+# ============================================
 extends Node
 class_name GameHUD
 
@@ -293,14 +301,17 @@ func _connect_button() -> void:
 	if pause_button and not pause_button.pressed.is_connected(_on_pause_pressed):
 		pause_button.pressed.connect(_on_pause_pressed)
 
+# --- Conexión al bus de eventos global ---
+# Suscribe los handlers del HUD a las señales del
+# ciclo de juego emitidas por GameEvents (Observer).
 func _bind_manager() -> void:
-	game_manager.turn_started.connect(_on_turn_started)
-	game_manager.dice_rolled.connect(_on_dice_rolled)
-	game_manager.feedback_requested.connect(show_feedback)
-	game_manager.game_time_updated.connect(update_timer)
-	game_manager.input_state_changed.connect(set_dice_enabled)
-	game_manager.victory.connect(_on_victory)
-	game_manager.pause_state_changed.connect(_on_pause_state_changed)
+	GameEvents.turn_started.connect(_on_turn_started)
+	GameEvents.dice_rolled.connect(_on_dice_rolled)
+	GameEvents.feedback_requested.connect(show_feedback)
+	GameEvents.game_time_updated.connect(update_timer)
+	GameEvents.input_state_changed.connect(set_dice_enabled)
+	GameEvents.victory.connect(_on_victory)
+	GameEvents.pause_state_changed.connect(_on_pause_state_changed)
 
 func _on_dice_pressed() -> void:
 	dice_requested.emit()

@@ -1,3 +1,11 @@
+# ============================================
+# MÁQUINA DE ESTADOS (GameState)
+# Gestiona el estado interno de la partida
+# mediante una enumeración de fases (MENU,
+# PLAYING, PAUSED, GAME_OVER). Implementa el
+# patrón State (GOF), delegando las decisiones
+# de transición a una entidad especializada.
+# ============================================
 extends Node
 class_name GameState
 

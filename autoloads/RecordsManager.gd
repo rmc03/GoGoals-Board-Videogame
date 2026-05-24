@@ -1,3 +1,10 @@
+# ============================================
+# GESTOR DE RÉCORDS (RecordsManager)
+# Singleton (Autoload) que persiste y administra
+# la tabla de clasificación (leaderboard) del
+# juego. Guarda y ordena los récords por turnos
+# y tiempo en un archivo local.
+# ============================================
 extends Node
 
 var records: Array = []

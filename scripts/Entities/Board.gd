@@ -25,6 +25,10 @@ func _ready() -> void:
 
 # --- CONFIGURACIÓN ---
 
+# --- Configuración y construcción del tablero ---
+
+# Instancia y configura cada casilla (TileEntity) del tablero a partir de los
+# nodos visuales definidos en la escena y los diccionarios de configuración.
 func setup(board_nodes: Array[Node2D]) -> void:
 	board_tiles_nodes = board_nodes
 	total_tiles = board_nodes.size()
@@ -106,8 +110,11 @@ func get_slide_target(tile_index: int) -> int:
 func get_quiz_id(tile_index: int) -> int:
 	return quiz_tiles.get(tile_index, -1)
 
-# --- CÁLCULO DE RUTA ---
+# --- Cálculo de ruta con rebote ---
 
+# Calcula el camino paso a paso que debe recorrer una ficha.
+# Implementa una lógica de rebote: si el jugador supera la casilla final (meta),
+# retrocede los pasos restantes en dirección opuesta.
 func calculate_path(from_pos: int, steps: int) -> Array[int]:
 	var path: Array[int] = []
 	if steps <= 0 or tiles.is_empty():
@@ -118,6 +125,7 @@ func calculate_path(from_pos: int, steps: int) -> Array[int]:
 	var direction: int = 1
 
 	for _step in range(steps):
+		# Activar rebote si se llega a la meta
 		if current_pos >= finish_index:
 			direction = -1
 		elif current_pos <= 0 and direction < 0:

@@ -1,3 +1,12 @@
+# ============================================
+# CONTROLADOR DE FACHADA (GameManager)
+# Centraliza la orquestación del ciclo de juego,
+# delegando tareas a otros objetos (Board, Player,
+# GameState) y coordinando el flujo general de la
+# partida. Implementa el patrón GRASP Controlador.
+# Las señales del ciclo de juego se emiten a través
+# del bus de eventos global (GameEvents).
+# ============================================
 extends Node
 class_name GameManager
 
@@ -23,17 +32,9 @@ var sfx_correct: AudioStream
 var sfx_wrong: AudioStream
 var sfx_win: AudioStream
 
-signal game_initialized(player_count: int)
-signal turn_started(player_index: int, turn_count: int)
-signal movement_started(player_index: int)
-signal movement_finished(player_index: int, tile_index: int)
-signal dice_rolled(player_index: int, value: int)
-signal input_state_changed(enabled: bool)
-signal feedback_requested(text: String, color: Color)
-signal quiz_requested(player_index: int, ods_id: int, question_data: Dictionary)
-signal victory(player_index: int, time: float, turns: int)
-signal game_time_updated(time: float)
-signal pause_state_changed(paused: bool)
+# Las señales del ciclo de juego se definen en el autoload
+# GameEvents (patrón Observer / Bus de Eventos global).
+# Ver: autoloads/GameEvents.gd
 
 func _audio_manager() -> Node:
 	return get_node_or_null("/root/AudioManager")
@@ -64,7 +65,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _should_count_time():
 		game_state.update_time(delta)
-		game_time_updated.emit(game_state.game_time)
+		GameEvents.game_time_updated.emit(game_state.game_time)
 
 func _ensure_core() -> void:
 	if board_config == null:
@@ -146,11 +147,11 @@ func initialize_game(board_nodes: Array[Node2D], player_count: int, textures: Ar
 	if music_background:
 		_play_music(music_background)
 
-	game_time_updated.emit(game_state.game_time)
-	turn_started.emit(game_state.active_player_idx(), game_state.get_player_turn_count(game_state.active_player_idx()))
-	input_state_changed.emit(true)
-	pause_state_changed.emit(false)
-	game_initialized.emit(player_count)
+	GameEvents.game_time_updated.emit(game_state.game_time)
+	GameEvents.turn_started.emit(game_state.active_player_idx(), game_state.get_player_turn_count(game_state.active_player_idx()))
+	GameEvents.input_state_changed.emit(true)
+	GameEvents.pause_state_changed.emit(false)
+	GameEvents.game_initialized.emit(player_count)
 
 func _clear_runtime_nodes() -> void:
 	_reset_quiz_state()
@@ -191,9 +192,9 @@ func roll_dice() -> int:
 	if sfx_dice_roll:
 		_play_sfx(sfx_dice_roll)
 
-	dice_rolled.emit(player_idx, roll)
-	turn_started.emit(player_idx, game_state.get_player_turn_count(player_idx))
-	input_state_changed.emit(false)
+	GameEvents.dice_rolled.emit(player_idx, roll)
+	GameEvents.turn_started.emit(player_idx, game_state.get_player_turn_count(player_idx))
+	GameEvents.input_state_changed.emit(false)
 
 	move_player(roll)
 	return roll
@@ -206,7 +207,7 @@ func move_player(steps: int) -> void:
 	var current_pos: int = game_state.get_player_position(player_idx)
 	var path: Array[int] = board.calculate_path(current_pos, steps)
 
-	movement_started.emit(player_idx)
+	GameEvents.movement_started.emit(player_idx)
 	_animate_movement(players[player_idx], path)
 
 func _animate_movement(player: PlayerEntity, path: Array[int]) -> void:
@@ -228,9 +229,15 @@ func _play_step_sfx() -> void:
 
 const MAX_TILE_CHECK_DEPTH := 10
 
+# --- Evaluación de casilla tras movimiento ---
+# Verifica recursivamente el tipo de casilla en la que
+# aterriza el jugador (especial, quiz o meta), ejecutando
+# la acción correspondiente. El parámetro depth previene
+# bucles infinitos en cadenas de escalera/tobogán.
+
 func _on_movement_finished(player_idx: int, new_index: int) -> void:
 	game_state.set_player_position(player_idx, new_index)
-	movement_finished.emit(player_idx, new_index)
+	GameEvents.movement_finished.emit(player_idx, new_index)
 	_check_tile(player_idx, new_index)
 
 func _check_tile(player_idx: int, tile_index: int, depth: int = 0) -> void:
@@ -259,6 +266,9 @@ func _check_tile(player_idx: int, tile_index: int, depth: int = 0) -> void:
 
 	_end_turn()
 
+# --- Manejo de casillas especiales (escalera/tobogán) ---
+# Reproduce el efecto de audio, muestra retroalimentación visual,
+# anima el desplazamiento del jugador y actualiza estadísticas.
 func _handle_special_tile(player_idx: int, tile: TileEntity, depth: int = 0) -> void:
 	_ensure_match_stats()
 	var player: PlayerEntity = players[player_idx]
@@ -271,12 +281,12 @@ func _handle_special_tile(player_idx: int, tile: TileEntity, depth: int = 0) -> 
 		match_stats["ladders_taken"] += 1
 		if sfx_ladder:
 			_play_sfx(sfx_ladder)
-		feedback_requested.emit("⬆ ¡Escalera!", Color(0.3, 1.0, 0.5))
+		GameEvents.feedback_requested.emit("⬆ ¡Escalera!", Color(0.3, 1.0, 0.5))
 	else:
 		match_stats["slides_taken"] += 1
 		if sfx_slide:
 			_play_sfx(sfx_slide)
-		feedback_requested.emit("⬇ ¡Bajada!", Color(1.0, 0.5, 0.3))
+		GameEvents.feedback_requested.emit("⬇ ¡Bajada!", Color(1.0, 0.5, 0.3))
 
 	var tween: Tween = create_tween()
 	var board_pos: Vector2 = board.get_tile_position(target_pos)
@@ -285,7 +295,7 @@ func _handle_special_tile(player_idx: int, tile: TileEntity, depth: int = 0) -> 
 	await tween.finished
 
 	game_state.set_player_position(player_idx, target_pos)
-	movement_finished.emit(player_idx, target_pos)
+	GameEvents.movement_finished.emit(player_idx, target_pos)
 	_check_tile(player_idx, target_pos, depth + 1)
 
 func _request_quiz(player_idx: int, ods_id: int) -> void:
@@ -311,7 +321,7 @@ func _request_quiz(player_idx: int, ods_id: int) -> void:
 	current_quiz_player_idx = player_idx
 	if not match_stats["unique_ods"].has(ods_id):
 		match_stats["unique_ods"].append(ods_id)
-	quiz_requested.emit(player_idx, ods_id, question_data)
+	GameEvents.quiz_requested.emit(player_idx, ods_id, question_data)
 
 func _normalize_quiz_result(answer_result: Variant) -> Dictionary:
 	if answer_result is Dictionary:
@@ -336,6 +346,10 @@ func _record_quiz_result(result_data: Dictionary) -> void:
 
 	match_stats["quiz_history"].append(result_data.duplicate(true))
 
+# --- Procesamiento de respuesta del quiz ---
+# Normaliza el resultado recibido de la UI, registra las
+# estadísticas de la partida, emite retroalimentación visual
+# y determina si el jugador obtiene turno extra o pasa turno.
 func answer_quiz(answer_result: Variant) -> void:
 	if not is_quiz_active or is_paused():
 		return
@@ -358,12 +372,12 @@ func answer_quiz(answer_result: Variant) -> void:
 	if is_correct:
 		if sfx_correct:
 			_play_sfx(sfx_correct)
-		feedback_requested.emit("✅ ¡Correcto!\nTira otra vez.", Color(0.3, 1.0, 0.5))
-		input_state_changed.emit(true)
+		GameEvents.feedback_requested.emit("✅ ¡Correcto!\nTira otra vez.", Color(0.3, 1.0, 0.5))
+		GameEvents.input_state_changed.emit(true)
 	else:
 		if sfx_wrong:
 			_play_sfx(sfx_wrong)
-		feedback_requested.emit("❌ Incorrecto", Color(1.0, 0.4, 0.4))
+		GameEvents.feedback_requested.emit("❌ Incorrecto", Color(1.0, 0.4, 0.4))
 		_end_turn()
 
 func _end_turn() -> void:
@@ -371,8 +385,8 @@ func _end_turn() -> void:
 	is_quiz_active = false
 	game_state.is_moving = false
 	game_state.advance_turn()
-	turn_started.emit(game_state.active_player_idx(), game_state.get_player_turn_count(game_state.active_player_idx()))
-	input_state_changed.emit(true)
+	GameEvents.turn_started.emit(game_state.active_player_idx(), game_state.get_player_turn_count(game_state.active_player_idx()))
+	GameEvents.input_state_changed.emit(true)
 
 func _handle_victory(player_idx: int) -> void:
 	is_moving = false
@@ -386,9 +400,9 @@ func _handle_victory(player_idx: int) -> void:
 	_stop_music()
 
 	var turns: int = game_state.get_player_turn_count(player_idx)
-	feedback_requested.emit("🏆 ¡JUGADOR %d GANA! 🎉" % [player_idx + 1], Color(1.0, 0.85, 0.2))
-	input_state_changed.emit(false)
-	victory.emit(player_idx, game_state.game_time, turns)
+	GameEvents.feedback_requested.emit("🏆 ¡JUGADOR %d GANA! 🎉" % [player_idx + 1], Color(1.0, 0.85, 0.2))
+	GameEvents.input_state_changed.emit(false)
+	GameEvents.victory.emit(player_idx, game_state.game_time, turns)
 
 func pause_game() -> bool:
 	if game_state == null or game_state.is_game_over() or is_moving:
@@ -400,9 +414,9 @@ func pause_game() -> bool:
 		return true
 
 	game_state.set_phase(GameState.GamePhase.PAUSED)
-	input_state_changed.emit(false)
+	GameEvents.input_state_changed.emit(false)
 	match_stats["pause_count"] += 1
-	pause_state_changed.emit(true)
+	GameEvents.pause_state_changed.emit(true)
 	return true
 
 func resume_game() -> bool:
@@ -410,8 +424,8 @@ func resume_game() -> bool:
 		return false
 
 	game_state.set_phase(GameState.GamePhase.PLAYING)
-	input_state_changed.emit(not is_moving and not is_quiz_active)
-	pause_state_changed.emit(false)
+	GameEvents.input_state_changed.emit(not is_moving and not is_quiz_active)
+	GameEvents.pause_state_changed.emit(false)
 	return true
 
 func toggle_pause() -> bool:
@@ -422,6 +436,10 @@ func toggle_pause() -> bool:
 func is_paused() -> bool:
 	return game_state != null and game_state.current_phase == GameState.GamePhase.PAUSED
 
+# --- Resumen de estadísticas de la partida ---
+# Construye un diccionario con todas las métricas de la
+# partida: tiempo, turnos, respuestas correctas/incorrectas,
+# precisión, ODS explorados y casillas especiales activadas.
 func get_match_summary(winner_idx: int = -1) -> Dictionary:
 	_ensure_match_stats()
 	var quizzes_answered: int = int(match_stats.get("quizzes_answered", 0))

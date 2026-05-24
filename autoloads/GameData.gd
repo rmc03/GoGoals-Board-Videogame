@@ -1,3 +1,10 @@
+# ============================================
+# REPOSITORIO CENTRAL DE DATOS (GameData)
+# Singleton (Autoload) que gestiona la carga y
+# distribución de preguntas ODS desde el archivo
+# JSON. Implementa un historial de preguntas
+# para evitar repeticiones durante la partida.
+# ============================================
 extends Node
 class_name GameDataGlobal
 
@@ -8,6 +15,10 @@ var question_history: Dictionary = {}
 func _ready() -> void:
 	load_questions()
 
+# --- Carga y lectura de base de datos ---
+
+# Carga el archivo JSON con la base de preguntas de los ODS.
+# Parsea el contenido y lo almacena en memoria en questions_db.
 func load_questions() -> void:
 	var file_path: String = "res://data/questions.json"
 	if FileAccess.file_exists(file_path):
@@ -17,7 +28,7 @@ func load_questions() -> void:
 			var json: JSON = JSON.new()
 			var error: Error = json.parse(content)
 			if error == OK:
-				# The data is parsed as a Dictionary mapping String keys to Array of Dictionaries
+				# El JSON mapea un ID de ODS (string) a un array de diccionarios de preguntas
 				questions_db = json.data
 			else:
 				push_error("JSON Parse Error: ", json.get_error_message())
@@ -29,6 +40,10 @@ func load_questions() -> void:
 func reset_question_history() -> void:
 	question_history.clear()
 
+# --- Distribución de preguntas sin repetición ---
+
+# Obtiene una pregunta aleatoria para un ODS específico.
+# Controla el historial para evitar repetir preguntas hasta agotar el bloque.
 func get_question(ods_number: int) -> Dictionary:
 	var key: String = str(ods_number)
 	if questions_db.has(key):
@@ -60,6 +75,11 @@ func _mark_question_as_used(key: String, question_index: int) -> void:
 	used_indexes.append(question_index)
 	question_history[key] = used_indexes
 
+# --- Preparación y Mezcla de Opciones ---
+
+# Duplica los datos de la pregunta para evitar mutar la base original.
+# Baraja (shuffle) las opciones de respuesta y recalcula el índice correcto.
+# Genera textos explicativos por defecto en caso de no estar definidos en el JSON.
 func _prepare_question_data(question_data: Dictionary, ods_number: int, question_index: int) -> Dictionary:
 	var prepared_question: Dictionary = question_data.duplicate(true)
 	var options: Array = prepared_question.get("options", []).duplicate()

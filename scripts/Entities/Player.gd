@@ -1,3 +1,10 @@
+# ============================================
+# ENTIDAD JUGADOR (Player)
+# Representa a un jugador en el tablero. Encapsula
+# sus propiedades (índice, posición, textura) y
+# gestiona su representación visual (sprite, sombra).
+# Aplica el patrón GRASP Experto en Información.
+# ============================================
 @tool
 extends Node2D
 class_name PlayerEntity
