@@ -63,7 +63,7 @@ go-goals/
 ├── docs/                          # Technical and design documentation
 ├── scenes/                        # Godot scene files (.tscn)
 │   ├── MenuPrincipal.tscn         # Main landing screen
-│   ├── pantalla_de_juego.tscn     # Primary gameplay scene
+│   ├── PantallaDeJuego.tscn       # Primary gameplay scene
 │   └── EndGameMenu.tscn           # Post-match summary and ranking
 ├── scripts/                       # Core Source Code
 │   ├── Core/                      # Constants, GameState, and shared UIHelpers

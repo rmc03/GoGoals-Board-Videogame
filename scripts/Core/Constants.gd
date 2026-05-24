@@ -7,7 +7,7 @@ class_name Constants
 
 # --- RUTAS DE ESCENAS ---
 const SCENE_MENU_PRINCIPAL := "res://scenes/MenuPrincipal.tscn"
-const SCENE_PANTALLA_JUEGO := "res://scenes/pantalla_de_juego.tscn"
+const SCENE_PANTALLA_JUEGO := "res://scenes/PantallaDeJuego.tscn"
 const SCENE_END_GAME := "res://scenes/EndGameMenu.tscn"
 const SCENE_COMO_JUGAR := "res://scenes/ComoJugar.tscn"
 

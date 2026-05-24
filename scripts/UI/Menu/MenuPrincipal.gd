@@ -90,7 +90,7 @@ func _on_jugar_pressed() -> void:
 
 func _on_players_selected(cantidad: int) -> void:
 	GameData.players_count = cantidad
-	get_tree().change_scene_to_file("res://scenes/pantalla_de_juego.tscn")
+	get_tree().change_scene_to_file("res://scenes/PantallaDeJuego.tscn")
 
 func _on_ranking_pressed() -> void:
 	if click_sound:

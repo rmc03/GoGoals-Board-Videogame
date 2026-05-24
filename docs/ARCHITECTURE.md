@@ -18,7 +18,7 @@ Unlike strict MVC or Clean Architecture, this pattern natively embraces Godot's 
 ## 2. Core Pillars
 
 ### 2.1 Scene Composition Root
-Navigation and structure depend entirely on Godot's native scene system. The core gameplay scene (`pantalla_de_juego.tscn`) utilizes a `MainBoard` script acting as a **Composition Root**. 
+Navigation and structure depend entirely on Godot's native scene system. The core gameplay scene (`PantallaDeJuego.tscn`) utilizes a `MainBoard` script acting as a **Composition Root**. 
 
 Upon instantiation, `MainBoard` assembles the presentation layer (HUD, Quiz Panels, Menus), initializes the `GameManager`, and wires all signal contracts between them.
 
