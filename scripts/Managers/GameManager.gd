@@ -313,6 +313,9 @@ func _request_quiz(player_idx: int, ods_id: int) -> void:
 		var raw_title: String = str(ods_meta.get("title", "")).strip_edges()
 		if not raw_title.is_empty():
 			question_data["ods_title"] = raw_title.replace("\n", " ")
+		var color_code: String = str(ods_meta.get("color", "")).strip_edges()
+		if not color_code.is_empty():
+			question_data["ods_color"] = color_code
 
 	is_moving = false
 	is_quiz_active = true
