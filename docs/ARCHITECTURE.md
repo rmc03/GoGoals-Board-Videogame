@@ -23,19 +23,21 @@ Navigation and structure depend entirely on Godot's native scene system. The cor
 Upon instantiation, `MainBoard` assembles the presentation layer (HUD, Quiz Panels, Menus), initializes the `GameManager`, and wires all signal contracts between them.
 
 ### 2.2 Global Autoload Services
-Cross-cutting concerns are managed by three primary Singletons (`/root/ServiceName`):
+Cross-cutting concerns are managed by four primary Singletons (`/root/ServiceName`):
 
 | Service | Responsibility |
 |---------|----------------|
+| `GameEvents` | Global EventBus implementing the Observer pattern. Handles decoupled signal communication across the entire application. |
 | `GameData` | Loads the `questions.json` bank. Manages category-specific pooling, randomization, and zero-repeat cycling. |
 | `AudioManager` | Manages persistent background music (with native auto-loop support) and spawns ephemeral SFX players. Persists volume levels. |
 | `RecordsManager` | Handles local storage (`user://records.save`). Sorts leaderboard entries based on turn efficiency and speed. |
 
 ### 2.3 Signal-Driven Decoupling
-UI components never hold direct references to the `GameManager` or Domain Entities. Instead, communication relies heavily on Godot signals.
+UI components never hold direct references to the `GameManager` or Domain Entities. Instead, communication relies on a centralized EventBus (`GameEvents`).
 
-*   **Upstream:** UI nodes emit domain-intent signals (e.g., `dice_requested`, `answer_selected`). The `MainBoard` intercepts these and invokes methods on the `GameManager`.
-*   **Downstream:** `GameManager` emits state-update signals (e.g., `turn_started`, `quiz_requested`). UI nodes listen to these signals to update their visual state.
+*   **Decoupled Communication:** UI nodes and game logic do not need to know about each other. They communicate solely by emitting and subscribing to signals defined in `GameEvents`.
+*   **Upstream:** UI nodes trigger actions by emitting signals to the bus (e.g., `dice_rolled`). The `GameManager` (or `MainBoard`) listens to these events and executes the appropriate domain logic.
+*   **Downstream:** Core logic emits state-update signals (e.g., `turn_started`, `quiz_requested`) through `GameEvents`. UI nodes passively listen and update their visual state accordingly.
 
 ### 2.4 State Isolation
 Mutable session data is isolated within a dedicated `GameState` resource. This encompasses:
@@ -66,12 +68,13 @@ flowchart LR
 
         manager["GameManager"]:::core
         state["GameState"]:::state
-        board["BoardEntity"]:::domain
-        tile["TileEntity"]:::domain
-        token["PlayerEntity"]:::domain
+        board["Board"]:::domain
+        tile["Tile"]:::domain
+        token["Player"]:::domain
         config["BoardConfig"]:::config
         uihelpers["UIHelpers"]:::core
 
+        events["GameEvents"]:::service
         gdata["GameData"]:::service
         ranking["RecordsManager"]:::service
         sound["AudioManager"]:::service
@@ -91,8 +94,10 @@ flowchart LR
     board_scene --> quiz
     board_scene --> endgame
 
-    hud -. "Signals" .-> board_scene
-    quiz -. "Signals" .-> board_scene
+    hud -. "Signals" .-> events
+    quiz -. "Signals" .-> events
+    events -. "Signals" .-> manager
+    manager -. "Signals" .-> events
 
     manager --> gdata
     manager --> ranking

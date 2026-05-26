@@ -13,7 +13,7 @@
 * **Multiplayer Support:** Local hot-seat multiplayer for 1 to 4 players.
 * **Educational Core:** Integrated quiz system featuring questions across all 17 UN Sustainable Development Goals (SDGs).
 * **Dynamic Board Mechanics:** Navigate 63 tiles featuring classic chutes-and-ladders mechanics with animated tokens and dynamic bounce resolution at the finish line.
-* **High-Performance Architecture:** A decoupled, signal-driven codebase optimized for Godot's Mobile Renderer.
+* **High-Performance Architecture:** A globally decoupled EventBus (`GameEvents`) driven codebase optimized for Godot's Mobile Renderer.
 * **Competitive Ranking:** Persistent local leaderboards sorted by turn efficiency and time.
 * **Polished UI/UX:** Smooth transitions, responsive menus, floating animations, and dedicated audio management.
 
@@ -58,7 +58,7 @@ The project is structured to separate domain logic, presentation, and global ser
 
 ```text
 go-goals/
-├── autoloads/                     # Global Singleton Services (GameData, AudioManager, RecordsManager)
+├── autoloads/                     # Global Singleton Services (GameEvents, GameData, AudioManager, RecordsManager)
 ├── data/                          # JSON data (Question bank)
 ├── docs/                          # Technical and design documentation
 ├── scenes/                        # Godot scene files (.tscn)
@@ -66,11 +66,15 @@ go-goals/
 │   ├── PantallaDeJuego.tscn       # Primary gameplay scene
 │   └── EndGameMenu.tscn           # Post-match summary and ranking
 ├── scripts/                       # Core Source Code
+│   ├── MainBoard.gd               # Scene root and main coordinator
+│   ├── IconoFlotante.gd           # Floating icon logic
 │   ├── Core/                      # Constants, GameState, and shared UIHelpers
-│   ├── Data/                      # Board configuration and layout rules
+│   ├── Data/                      # Board configuration and static layout rules
 │   ├── Entities/                  # Lightweight domain entities (Board, Tile, Player)
 │   ├── Managers/                  # Central orchestrator (GameManager)
-│   └── UI/                        # UI behavior scripts (HUD, QuizPanel, PauseMenu)
+│   └── UI/                        # UI behavior scripts
+│       ├── Game/                  # In-game UI components (GameHUD, QuizPanel, PauseMenu)
+│       └── Menu/                  # Out-of-game menus (MenuPrincipal, OptionsMenu, EndGameMenu)
 ├── tests/                         # Automated unit tests
 ├── project.godot                  # Godot configuration file
 └── export_presets.cfg             # Build pipeline configurations
