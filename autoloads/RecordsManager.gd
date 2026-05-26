@@ -61,7 +61,7 @@ func submit_new_record(player_name: String, time: float, turns: int) -> bool:
 	
 	records.append(new_record)
 	_organize_and_save()
-	return true
+	return records.has(new_record)
 
 func _organize_and_save() -> void:
 	records.sort_custom(_sort_records)

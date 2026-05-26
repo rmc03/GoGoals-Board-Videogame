@@ -189,12 +189,10 @@ func display_leaderboard() -> void:
 		ranking_rows.add_child(row_panel)
 
 		var row_margin := MarginContainer.new()
-		row_margin.anchor_right = 1.0
-		row_margin.anchor_bottom = 1.0
-		row_margin.offset_left = 10.0
-		row_margin.offset_top = 6.0
-		row_margin.offset_right = -10.0
-		row_margin.offset_bottom = -6.0
+		row_margin.add_theme_constant_override("margin_left", 10)
+		row_margin.add_theme_constant_override("margin_top", 6)
+		row_margin.add_theme_constant_override("margin_right", 10)
+		row_margin.add_theme_constant_override("margin_bottom", 6)
 		row_panel.add_child(row_margin)
 
 		var row := HBoxContainer.new()
@@ -204,7 +202,7 @@ func display_leaderboard() -> void:
 		row.add_child(_make_cell("%d%s" % [i + 1, medal], 52, HORIZONTAL_ALIGNMENT_CENTER, true))
 		row.add_child(_make_cell(str(record_turns), 86, HORIZONTAL_ALIGNMENT_CENTER))
 		row.add_child(_make_cell(time_str, 110, HORIZONTAL_ALIGNMENT_CENTER))
-		row.add_child(_make_cell(record_name, 0, HORIZONTAL_ALIGNMENT_LEFT))
+		row.add_child(_make_cell(record_name, 0, HORIZONTAL_ALIGNMENT_CENTER))
 
 func _style_menu() -> void:
 	_style_menu_button(btn_jugar, Color(0.18, 0.48, 0.78))
@@ -399,12 +397,10 @@ func _ensure_ranking_ui() -> void:
 	vbox.add_child(header_panel)
 
 	var header_margin := MarginContainer.new()
-	header_margin.anchor_right = 1.0
-	header_margin.anchor_bottom = 1.0
-	header_margin.offset_left = 10.0
-	header_margin.offset_top = 6.0
-	header_margin.offset_right = -10.0
-	header_margin.offset_bottom = -6.0
+	header_margin.add_theme_constant_override("margin_left", 10)
+	header_margin.add_theme_constant_override("margin_top", 6)
+	header_margin.add_theme_constant_override("margin_right", 10)
+	header_margin.add_theme_constant_override("margin_bottom", 6)
 	header_panel.add_child(header_margin)
 
 	var header := HBoxContainer.new()
@@ -423,12 +419,10 @@ func _ensure_ranking_ui() -> void:
 	vbox.add_child(list_panel)
 
 	var list_margin := MarginContainer.new()
-	list_margin.anchor_right = 1.0
-	list_margin.anchor_bottom = 1.0
-	list_margin.offset_left = 8.0
-	list_margin.offset_top = 8.0
-	list_margin.offset_right = -8.0
-	list_margin.offset_bottom = -8.0
+	list_margin.add_theme_constant_override("margin_left", 8)
+	list_margin.add_theme_constant_override("margin_top", 8)
+	list_margin.add_theme_constant_override("margin_right", 8)
+	list_margin.add_theme_constant_override("margin_bottom", 8)
 	list_panel.add_child(list_margin)
 
 	ranking_scroll = ScrollContainer.new()
