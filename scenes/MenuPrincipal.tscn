@@ -188,3 +188,91 @@ offset_top = 61.0
 offset_right = 384.0
 offset_bottom = 465.0
 bbcode_enabled = true
+
+[node name="ButtonAcercaDe" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -60.0
+offset_right = 140.0
+offset_bottom = -20.0
+grow_vertical = 0
+text = "Acerca de"
+
+[node name="VentanaAcercaDe" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -270.0
+offset_top = -250.0
+offset_right = 270.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BotonCerrarAcercaDe" type="Button" parent="VentanaAcercaDe"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -50.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 50.0
+grow_horizontal = 0
+icon = ExtResource("9_0hmsv")
+expand_icon = true
+
+[node name="LabelTitulo" type="Label" parent="VentanaAcercaDe"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 20.0
+offset_bottom = 60.0
+grow_horizontal = 2
+text = "ACERCA DE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LabelInfo" type="RichTextLabel" parent="VentanaAcercaDe"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 80.0
+offset_right = -40.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+bbcode_enabled = true
+text = "[center]Este videojuego ha sido desarrollado como parte del proyecto de tesis:
+
+[color=#aaddff][b]Videojuego educativo para la enseñanza de los Objetivos de Desarrollo Sostenible[/b][/color]
+
+Vinculado a la asignatura optativa [b]Sostenibilidad[/b], en la Facultad de Informática Organizacional de la Universidad de las Ciencias Informáticas.
+
+[color=#e0e0e0]Autor:[/color] [b]Ruslan Alexei Martinez Campos[/b]
+[color=#e0e0e0]Tutor:[/color] [b]P.T., Ing. Juan Antonio Plasencia Soler, Dr. C.[/b][/center]"
+
+[node name="LinkButtonGithub" type="LinkButton" parent="VentanaAcercaDe"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -60.0
+offset_right = 80.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "Repositorio en GitHub"
+uri = "https://github.com/rmc03/GoGoals-Board-Videogame"

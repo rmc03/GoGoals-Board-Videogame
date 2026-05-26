@@ -24,6 +24,12 @@ const DISPLAY_FONT := preload("res://Assets/Fonts/lilita-one/LilitaOne-Regular.t
 @onready var ranking_lbl: RichTextLabel = $VentanaRanking/LabelRanking
 @onready var btn_cerrar_ranking: Button = $VentanaRanking/BotonCerrar
 
+@onready var btn_acerca_de: Button = $ButtonAcercaDe
+@onready var ventana_acerca_de: Panel = $VentanaAcercaDe
+@onready var btn_cerrar_acerca_de: Button = $VentanaAcercaDe/BotonCerrarAcercaDe
+@onready var lbl_acerca_de_titulo: Label = $VentanaAcercaDe/LabelTitulo
+@onready var lbl_acerca_de_info: RichTextLabel = $VentanaAcercaDe/LabelInfo
+
 @onready var click_audio_player: AudioStreamPlayer = AudioStreamPlayer.new()
 
 var options_menu: MenuOptionsUI
@@ -51,7 +57,11 @@ func _ready() -> void:
 	
 	btn_cerrar_ranking.pressed.connect(_on_cerrar_ranking_pressed)
 	
+	btn_acerca_de.pressed.connect(_on_acerca_de_pressed)
+	btn_cerrar_acerca_de.pressed.connect(_on_cerrar_acerca_de_pressed)
+	
 	ventana_ranking.visible = false
+	ventana_acerca_de.visible = false
 	_set_selection_visible(false)
 	_style_menu()
 	_create_options_menu()
@@ -78,6 +88,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif ventana_ranking.visible:
 			ventana_ranking.visible = false
 			get_viewport().set_input_as_handled()
+		elif ventana_acerca_de.visible:
+			ventana_acerca_de.visible = false
+			get_viewport().set_input_as_handled()
 		elif panel_seleccion.visible:
 			_set_selection_visible(false)
 			get_viewport().set_input_as_handled()
@@ -100,6 +113,13 @@ func _on_ranking_pressed() -> void:
 	
 func _on_cerrar_ranking_pressed() -> void:
 	ventana_ranking.visible = false
+
+func _on_acerca_de_pressed() -> void:
+	_play_click_sound()
+	ventana_acerca_de.visible = true
+
+func _on_cerrar_acerca_de_pressed() -> void:
+	ventana_acerca_de.visible = false
  
 func _on_como_jugar_pressed() -> void:
 	_play_click_sound()
@@ -113,6 +133,7 @@ func _on_options_pressed() -> void:
 		_play_click_sound()
 		_set_selection_visible(false)
 		ventana_ranking.visible = false
+		ventana_acerca_de.visible = false
 		options_menu.show_menu()
 
 # --- UTILS ---
@@ -196,6 +217,17 @@ func _style_menu() -> void:
 	_center_ranking_panel()
 	_style_close_button(btn_cerrar_ranking)
 	_ensure_ranking_ui()
+	
+	_apply_panel_style(ventana_acerca_de)
+	_style_close_button(btn_cerrar_acerca_de)
+	if lbl_acerca_de_titulo:
+		lbl_acerca_de_titulo.add_theme_font_override("font", DISPLAY_FONT)
+		lbl_acerca_de_titulo.add_theme_font_size_override("font_size", 28)
+		lbl_acerca_de_titulo.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
+	if lbl_acerca_de_info:
+		lbl_acerca_de_info.add_theme_font_size_override("normal_font_size", 16)
+		lbl_acerca_de_info.add_theme_font_size_override("bold_font_size", 18)
+	_style_subtle_button(btn_acerca_de)
 
 func _style_menu_button(button: Button, base_color: Color) -> void:
 	if button == null:
@@ -233,6 +265,30 @@ func _style_menu_button(button: Button, base_color: Color) -> void:
 	button.add_theme_color_override("font_hover_color", Color(1, 1, 0.9))
 	button.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
 	button.add_theme_constant_override("outline_size", 2)
+
+func _style_subtle_button(button: Button) -> void:
+	if button == null:
+		return
+	
+	var normal := StyleBoxEmpty.new()
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color(1, 1, 1, 0.1)
+	hover.corner_radius_top_left = 8
+	hover.corner_radius_top_right = 8
+	hover.corner_radius_bottom_left = 8
+	hover.corner_radius_bottom_right = 8
+	
+	var pressed := hover.duplicate()
+	pressed.bg_color = Color(1, 1, 1, 0.2)
+	
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("focus", normal)
+	button.add_theme_font_override("font", DISPLAY_FONT)
+	button.add_theme_font_size_override("font_size", 16)
+	button.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7, 0.8))
+	button.add_theme_color_override("font_hover_color", Color(0.9, 0.9, 0.9, 1))
 
 func _apply_panel_style(panel: Panel) -> void:
 	if panel == null:
