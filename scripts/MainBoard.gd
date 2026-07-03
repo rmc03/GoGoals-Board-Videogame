@@ -32,15 +32,15 @@ const PauseMenuUIScript := preload("res://scripts/UI/Game/PauseMenu.gd")
 @export var sfx_win: AudioStream
 
 @onready var canvas_layer: CanvasLayer = $CanvasLayer
-@onready var dice_btn: Button = $CanvasLayer/BotonDado
-@onready var result_lbl: Label = $CanvasLayer/LabelResultado
+@onready var dice_btn: Button = $CanvasLayer/HUDMargin/HUDVBox/BotonDado
+@onready var result_lbl: Label = $CanvasLayer/HUDMargin/HUDVBox/LabelResultado
 @onready var quiz_panel: Panel = $CanvasLayer/PanelQuiz
-@onready var quiz_lbl: Label = $CanvasLayer/PanelQuiz/LabelPregunta
-@onready var btn_op_1: Button = $CanvasLayer/PanelQuiz/BtnOp1
-@onready var btn_op_2: Button = $CanvasLayer/PanelQuiz/BtnOp2
-@onready var btn_op_3: Button = $CanvasLayer/PanelQuiz/BtnOp3
-@onready var timer_lbl: Label = $CanvasLayer/LabelCronometro
-@onready var turn_lbl: Label = $CanvasLayer/LabelTurnos
+@onready var quiz_lbl: Label = $CanvasLayer/PanelQuiz/QuizMargin/QuizVBox/LabelPregunta
+@onready var btn_op_1: Button = $CanvasLayer/PanelQuiz/QuizMargin/QuizVBox/BtnOp1
+@onready var btn_op_2: Button = $CanvasLayer/PanelQuiz/QuizMargin/QuizVBox/BtnOp2
+@onready var btn_op_3: Button = $CanvasLayer/PanelQuiz/QuizMargin/QuizVBox/BtnOp3
+@onready var timer_lbl: Label = $CanvasLayer/HUDMargin/HUDVBox/LabelCronometro
+@onready var turn_lbl: Label = $CanvasLayer/HUDMargin/HUDVBox/LabelTurnos
 
 var game_manager: GameManager
 var game_hud: GameHUD

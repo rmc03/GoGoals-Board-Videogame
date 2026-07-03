@@ -552,67 +552,84 @@ shape = SubResource("RectangleShape2D_j1l1s")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1316661957]
 
-[node name="BotonDado" type="Button" parent="CanvasLayer" unique_id=1718399278]
-offset_left = 1101.0
-offset_top = 100.0
-offset_right = 1281.0
-offset_bottom = 159.0
+[node name="HUDMargin" type="MarginContainer" parent="CanvasLayer" unique_id=888888888]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_bottom = 200.0
+grow_horizontal = 0
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+
+[node name="HUDVBox" type="VBoxContainer" parent="CanvasLayer/HUDMargin" unique_id=777777777]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LabelCronometro" type="Label" parent="CanvasLayer/HUDMargin/HUDVBox" unique_id=702374639]
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="BotonDado" type="Button" parent="CanvasLayer/HUDMargin/HUDVBox" unique_id=1718399278]
+layout_mode = 2
+custom_minimum_size = Vector2(180, 59)
 text = "Tirar Dados"
 icon = ExtResource("11_j1l1s")
 expand_icon = true
 
-[node name="LabelResultado" type="Label" parent="CanvasLayer" unique_id=2013981748]
-offset_left = 1102.0
-offset_top = 164.0
-offset_right = 1280.0
-offset_bottom = 215.0
+[node name="LabelResultado" type="Label" parent="CanvasLayer/HUDMargin/HUDVBox" unique_id=2013981748]
+layout_mode = 2
+horizontal_alignment = 2
 
-[node name="LabelTurnos" type="Label" parent="CanvasLayer" unique_id=142226457]
-offset_left = 1104.0
-offset_top = 196.0
-offset_right = 1198.0
-offset_bottom = 233.0
-
-[node name="LabelCronometro" type="Label" parent="CanvasLayer" unique_id=702374639]
-offset_left = 1102.0
-offset_top = 57.0
-offset_right = 1170.0
-offset_bottom = 93.0
+[node name="LabelTurnos" type="Label" parent="CanvasLayer/HUDMargin/HUDVBox" unique_id=142226457]
+layout_mode = 2
+horizontal_alignment = 2
 
 [node name="PanelQuiz" type="Panel" parent="CanvasLayer" unique_id=1194043812]
 visible = false
-offset_left = 118.0
-offset_top = 98.0
-offset_right = 1254.0
-offset_bottom = 632.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -568.0
+offset_top = -267.0
+offset_right = 568.0
+offset_bottom = 267.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_m1tsj")
 
-[node name="LabelPregunta" type="Label" parent="CanvasLayer/PanelQuiz" unique_id=1381026723]
-layout_mode = 0
-offset_left = 126.0
-offset_top = 21.0
-offset_right = 960.0
-offset_bottom = 208.0
+[node name="QuizMargin" type="MarginContainer" parent="CanvasLayer/PanelQuiz" unique_id=666666666]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="QuizVBox" type="VBoxContainer" parent="CanvasLayer/PanelQuiz/QuizMargin" unique_id=555555555]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="LabelPregunta" type="Label" parent="CanvasLayer/PanelQuiz/QuizMargin/QuizVBox" unique_id=1381026723]
+layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 28
 autowrap_mode = 3
 
-[node name="BtnOp1" type="Button" parent="CanvasLayer/PanelQuiz" unique_id=805130400]
-layout_mode = 0
-offset_left = 155.0
-offset_top = 262.0
-offset_right = 920.0
-offset_bottom = 332.0
+[node name="BtnOp1" type="Button" parent="CanvasLayer/PanelQuiz/QuizMargin/QuizVBox" unique_id=805130400]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 70)
 
-[node name="BtnOp2" type="Button" parent="CanvasLayer/PanelQuiz" unique_id=1198485490]
-layout_mode = 0
-offset_left = 154.0
-offset_top = 347.0
-offset_right = 919.0
-offset_bottom = 417.0
+[node name="BtnOp2" type="Button" parent="CanvasLayer/PanelQuiz/QuizMargin/QuizVBox" unique_id=1198485490]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 70)
 
-[node name="BtnOp3" type="Button" parent="CanvasLayer/PanelQuiz" unique_id=15719835]
-layout_mode = 0
-offset_left = 153.0
-offset_top = 431.0
-offset_right = 918.0
-offset_bottom = 501.0
+[node name="BtnOp3" type="Button" parent="CanvasLayer/PanelQuiz/QuizMargin/QuizVBox" unique_id=15719835]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 70)
