@@ -6,10 +6,10 @@ const DISPLAY_FONT := preload("res://Assets/Fonts/lilita-one/LilitaOne-Regular.t
 @export var click_sound: AudioStream
 @export var music_sound: AudioStream
 
-@onready var btn_jugar: Button = $ButtonJugar
-@onready var btn_ranking: Button = $ButtonRanking
-@onready var btn_salir: Button = $ButtonSalir
-@onready var btn_options: Button = $ButtonOptions
+@onready var btn_jugar: Button = $MenuVBox/ButtonJugar
+@onready var btn_ranking: Button = $MenuVBox/ButtonRanking
+@onready var btn_salir: Button = $MenuVBox/ButtonSalir
+@onready var btn_options: Button = $MenuVBox/ButtonOptions
 @onready var panel_seleccion: Panel = $PanelSeleccion
 @onready var selection_title_label: Label = $PanelSeleccion/Label
 @onready var btn_1p: Button = $PanelSeleccion/Btn1P
@@ -17,7 +17,7 @@ const DISPLAY_FONT := preload("res://Assets/Fonts/lilita-one/LilitaOne-Regular.t
 @onready var btn_3p: Button = $PanelSeleccion/Btn3P
 @onready var btn_4p: Button = $PanelSeleccion/Btn4P
 @onready var btn_cancelar_sel: Button = $PanelSeleccion/BtnCancelar
-@onready var btn_como_jugar: Button = $ButtonComoJugar
+@onready var btn_como_jugar: Button = $MenuVBox/ButtonComoJugar
 
 @onready var ventana_ranking: Panel = $VentanaRanking
 @onready var ranking_lbl: RichTextLabel = $VentanaRanking/LabelRanking
