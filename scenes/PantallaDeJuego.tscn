@@ -553,6 +553,7 @@ shape = SubResource("RectangleShape2D_j1l1s")
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1316661957]
 
 [node name="HUDMargin" type="MarginContainer" parent="CanvasLayer" unique_id=888888888]
+layout_mode = 3
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -587,6 +588,7 @@ horizontal_alignment = 2
 
 [node name="PanelQuiz" type="Panel" parent="CanvasLayer" unique_id=1194043812]
 visible = false
+layout_mode = 3
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5

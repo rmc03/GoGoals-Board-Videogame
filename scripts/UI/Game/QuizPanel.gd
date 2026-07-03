@@ -47,22 +47,13 @@ func setup(target_panel: Panel, target_label: Label, buttons: Array[Button]) -> 
 	question_label = target_label
 	option_buttons = buttons
 
-	_configure_panel_bounds()
+	# _configure_panel_bounds() was removed to allow Godot's UI system to handle the responsive layout
 	_ensure_layout()
 	_style_panel()
 	_connect_buttons()
 	_reset_panel()
 
-func _configure_panel_bounds() -> void:
-	if panel == null:
-		return
-
-	var viewport_w: int = ProjectSettings.get_setting("display/window/size/viewport_width", 1366)
-	var viewport_h: int = ProjectSettings.get_setting("display/window/size/viewport_height", 766)
-	panel.offset_left = 92.0
-	panel.offset_top = 74.0
-	panel.offset_right = float(viewport_w) - 92.0
-	panel.offset_bottom = float(viewport_h) - 78.0
+# _configure_panel_bounds() has been removed to allow Godot's anchor layout to be responsive
 
 func _ensure_layout() -> void:
 	if panel == null or question_label == null:
