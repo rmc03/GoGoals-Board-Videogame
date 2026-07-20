@@ -83,7 +83,9 @@ func _hide_legacy_labels() -> void:
 		legacy_result_label.visible = false
 
 func _build_hud() -> void:
-	var edge_margin := 18.0
+	var safe_margins := _get_safe_edge_margins()
+	var edge_margin_x := safe_margins.x
+	var edge_margin_y := safe_margins.y
 	var panel_width := 310.0
 
 	# --- Unified panel ---
@@ -93,9 +95,9 @@ func _build_hud() -> void:
 	hud_panel.anchor_top = 0.0
 	hud_panel.anchor_bottom = 0.0
 	hud_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	hud_panel.offset_left = -(panel_width + edge_margin)
-	hud_panel.offset_top = edge_margin
-	hud_panel.offset_right = -edge_margin
+	hud_panel.offset_left = -(panel_width + edge_margin_x)
+	hud_panel.offset_top = edge_margin_y
+	hud_panel.offset_right = -edge_margin_x
 	_apply_panel_style(hud_panel, PANEL_BG, _current_border_color)
 	hud_host.add_child(hud_panel)
 
@@ -541,3 +543,26 @@ func _animate_dice_roll(final_value: int) -> void:
 
 func _default_status_text() -> String:
 	return "Tira para avanzar."
+
+# Devuelve (margen_derecho, margen_superior) sumando el "safe area" real del
+# dispositivo (notch/cámara perforada/gestos) a un margen base de 18px.
+# DisplayServer.get_display_safe_area() solo está implementado en Android/iOS;
+# en el resto de plataformas se usa solo el margen base.
+func _get_safe_edge_margins() -> Vector2:
+	var base_margin := 18.0
+	if OS.get_name() != "Android" and OS.get_name() != "iOS":
+		return Vector2(base_margin, base_margin)
+
+	var viewport: Viewport = hud_host.get_viewport() if hud_host else null
+	if viewport == null:
+		return Vector2(base_margin, base_margin)
+
+	var screen_safe_rect := Rect2(DisplayServer.get_display_safe_area())
+	var viewport_transform: Transform2D = viewport.get_final_transform()
+	var viewport_safe_rect: Rect2 = screen_safe_rect * viewport_transform.affine_inverse()
+	var viewport_full_rect: Rect2 = viewport.get_visible_rect()
+
+	var extra_right: float = viewport_full_rect.end.x - viewport_safe_rect.end.x
+	var extra_top: float = viewport_safe_rect.position.y - viewport_full_rect.position.y
+
+	return Vector2(base_margin + maxf(extra_right, 0.0), base_margin + maxf(extra_top, 0.0))

@@ -27,6 +27,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
 		call_deferred("_refresh_layout")
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_on_volver_pressed()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:

@@ -54,6 +54,23 @@ func _ready() -> void:
 	if texture != null:
 		sprite.texture = texture
 
+static var _shadow_texture: GradientTexture2D
+
+static func _get_shadow_texture() -> GradientTexture2D:
+	if _shadow_texture == null:
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(1, 1, 1, 1))
+		gradient.set_color(1, Color(1, 1, 1, 0))
+		var tex := GradientTexture2D.new()
+		tex.gradient = gradient
+		tex.width = 64
+		tex.height = 64
+		tex.fill = GradientTexture2D.FILL_RADIAL
+		tex.fill_from = Vector2(0.5, 0.5)
+		tex.fill_to = Vector2(1.0, 0.5)
+		_shadow_texture = tex
+	return _shadow_texture
+
 func _create_shadow() -> void:
 	var shadow := Sprite2D.new()
 	shadow.name = "Shadow"
@@ -61,19 +78,7 @@ func _create_shadow() -> void:
 	shadow.position = Vector2(0, 14)
 	shadow.scale = Vector2(0.8, 0.35)
 	shadow.modulate = Color(0, 0, 0, 0.5)
-
-	# Crear textura circular para la sombra
-	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
-	var center := Vector2(32, 32)
-	var radius := 30.0
-	for x in range(64):
-		for y in range(64):
-			var dist := Vector2(x, y).distance_to(center)
-			var alpha := clampf(1.0 - (dist / radius), 0.0, 1.0)
-			alpha = alpha * alpha  # Suavizar bordes
-			img.set_pixel(x, y, Color(1, 1, 1, alpha))
-	var tex := ImageTexture.create_from_image(img)
-	shadow.texture = tex
+	shadow.texture = PlayerEntity._get_shadow_texture()
 	add_child(shadow)
 	move_child(shadow, 0)
 

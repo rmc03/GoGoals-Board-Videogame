@@ -9,6 +9,9 @@
 # ============================================
 extends Node
 
+func _ready() -> void:
+	get_tree().set_quit_on_go_back(false)
+
 # --- Señales del ciclo de juego ---
 
 ## Emitida cuando el juego se inicializa con la cantidad de jugadores.

@@ -6,7 +6,7 @@ signal closed()
 var host: Control
 var root: Control
 var overlay: ColorRect
-var panel: Panel
+var panel: PanelContainer
 
 var music_slider: HSlider
 var sfx_slider: HSlider
@@ -25,10 +25,18 @@ const RESET_RECORDS_TEXT := "Restablecer ranking"
 const RESET_RECORDS_CONFIRM_TEXT := "Confirmar borrado"
 const RESET_RECORDS_DONE_TEXT := "Ranking reiniciado"
 
+const PANEL_MIN_SIZE := Vector2(340, 420)
+const PANEL_MAX_SIZE := Vector2(520, 540)
+const PANEL_VIEWPORT_RATIO := Vector2(0.9, 0.9)
+const MOBILE_PLATFORMS := ["Android", "iOS"]
+
 func setup(target_host: Control) -> void:
 	host = target_host
 	_build_menu()
 	hide_menu()
+
+func _is_mobile_platform() -> bool:
+	return OS.get_name() in MOBILE_PLATFORMS
 
 func _build_menu() -> void:
 	root = Control.new()
@@ -42,148 +50,158 @@ func _build_menu() -> void:
 	overlay.color = Color(0.01, 0.02, 0.05, 0.6)
 	root.add_child(overlay)
 
-	panel = Panel.new()
-	panel.size = Vector2(500, 460)
-	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	root.add_child(panel)
+	var center := CenterContainer.new()
+	center.name = "OptionsMenuCenter"
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(center)
 
-	var panel_style: StyleBoxFlat = StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.07, 0.1, 0.16, 0.97)
-	panel_style.corner_radius_top_left = 22
-	panel_style.corner_radius_top_right = 22
-	panel_style.corner_radius_bottom_left = 22
-	panel_style.corner_radius_bottom_right = 22
-	panel_style.border_width_left = 2
-	panel_style.border_width_right = 2
-	panel_style.border_width_top = 2
-	panel_style.border_width_bottom = 2
-	panel_style.border_color = Color(0.35, 0.62, 1.0, 0.6)
-	panel_style.shadow_size = 12
-	panel_style.shadow_color = Color(0, 0, 0, 0.45)
+	panel = PanelContainer.new()
+	panel.custom_minimum_size = PANEL_MIN_SIZE
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	center.add_child(panel)
+
+	var panel_style: StyleBoxFlat = UIHelpers.make_panel_style(
+		Color(0.07, 0.1, 0.16, 0.97),
+		Color(0.35, 0.62, 1.0, 0.6),
+		22, 2, 12, Color(0, 0, 0, 0.45)
+	)
 	panel.add_theme_stylebox_override("panel", panel_style)
 
-	var title_label: Label = Label.new()
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 28)
+	margin.add_theme_constant_override("margin_right", 28)
+	margin.add_theme_constant_override("margin_top", 24)
+	margin.add_theme_constant_override("margin_bottom", 24)
+	panel.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 14)
+	margin.add_child(vbox)
+
+	var title_label := Label.new()
 	title_label.text = "Opciones"
-	title_label.position = Vector2(30, 22)
 	title_label.add_theme_font_size_override("font_size", 28)
 	title_label.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
-	panel.add_child(title_label)
+	vbox.add_child(title_label)
 
-	var subtitle_label: Label = Label.new()
+	var subtitle_label := Label.new()
 	subtitle_label.text = "Ajusta el audio, la pantalla y los datos locales."
-	subtitle_label.position = Vector2(30, 58)
+	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	subtitle_label.add_theme_font_size_override("font_size", 16)
 	subtitle_label.add_theme_color_override("font_color", Color(0.7, 0.78, 0.9))
-	panel.add_child(subtitle_label)
+	vbox.add_child(subtitle_label)
 
-	_add_slider_row("Música", 116, true)
-	_add_slider_row("Efectos", 182, false)
-	_add_display_mode_row(248)
+	var music_row := _add_slider_row(vbox, "Música")
+	music_slider = music_row["slider"]
+	music_value_label = music_row["value_label"]
+	music_slider.value_changed.connect(_on_music_slider_changed)
 
-	reset_audio_button = _build_button("Restablecer audio", Vector2(30, 318), Vector2(210, 40), Color(0.18, 0.32, 0.58))
-	reset_records_button = _build_button(RESET_RECORDS_TEXT, Vector2(260, 318), Vector2(210, 40), Color(0.32, 0.18, 0.24))
-	close_button = _build_button("Cerrar", Vector2(30, 370), Vector2(440, 44), Color(0.16, 0.45, 0.84))
+	var sfx_row := _add_slider_row(vbox, "Efectos")
+	sfx_slider = sfx_row["slider"]
+	sfx_value_label = sfx_row["value_label"]
+	sfx_slider.value_changed.connect(_on_sfx_slider_changed)
+
+	# El selector de modo de pantalla no tiene sentido en móvil
+	if not _is_mobile_platform():
+		_add_display_mode_row(vbox)
+
+	var reset_button_row := HBoxContainer.new()
+	reset_button_row.add_theme_constant_override("separation", 12)
+	vbox.add_child(reset_button_row)
+
+	reset_audio_button = _make_button("Restablecer audio", Color(0.18, 0.32, 0.58))
+	reset_audio_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reset_button_row.add_child(reset_audio_button)
+
+	reset_records_button = _make_button(RESET_RECORDS_TEXT, Color(0.32, 0.18, 0.24))
+	reset_records_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reset_button_row.add_child(reset_records_button)
+
+	close_button = _make_button("Cerrar", Color(0.16, 0.45, 0.84))
+	vbox.add_child(close_button)
 
 	reset_audio_button.pressed.connect(_on_reset_audio_pressed)
 	reset_records_button.pressed.connect(_on_reset_records_pressed)
 	close_button.pressed.connect(_on_close_pressed)
 
 	reset_records_timer = Timer.new()
+	reset_records_timer.name = "ResetRecordsTimer"
 	reset_records_timer.one_shot = true
 	reset_records_timer.wait_time = 2.0
 	reset_records_timer.timeout.connect(_on_reset_records_timeout)
 	root.add_child(reset_records_timer)
 
-	root.resized.connect(_reposition_panel)
-	_reposition_panel()
+	root.resized.connect(_update_panel_size)
+	_update_panel_size()
 	_sync_slider_values()
 	_sync_display_mode()
 
-func _add_slider_row(label_text: String, y: float, is_music: bool) -> void:
-	var row_label: Label = Label.new()
+func _add_slider_row(parent: VBoxContainer, label_text: String) -> Dictionary:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+
+	var row_label := Label.new()
 	row_label.text = label_text
-	row_label.position = Vector2(30, y)
+	row_label.custom_minimum_size = Vector2(78, 0)
 	row_label.add_theme_font_size_override("font_size", 18)
 	row_label.add_theme_color_override("font_color", Color(0.88, 0.92, 1.0))
-	panel.add_child(row_label)
+	row.add_child(row_label)
 
-	var slider: HSlider = HSlider.new()
+	var slider := HSlider.new()
 	slider.min_value = 0.0
 	slider.max_value = 100.0
 	slider.step = 1.0
-	slider.position = Vector2(30, y + 28)
-	slider.size = Vector2(310, 24)
-	panel.add_child(slider)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.custom_minimum_size = Vector2(0, 48)
+	row.add_child(slider)
 
-	var value_label: Label = Label.new()
-	value_label.position = Vector2(360, y + 18)
-	value_label.size = Vector2(90, 30)
+	var value_label := Label.new()
+	value_label.custom_minimum_size = Vector2(56, 0)
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value_label.add_theme_font_size_override("font_size", 16)
 	value_label.add_theme_color_override("font_color", Color(0.7, 0.86, 1.0))
-	panel.add_child(value_label)
+	row.add_child(value_label)
 
-	if is_music:
-		music_slider = slider
-		music_value_label = value_label
-		music_slider.value_changed.connect(_on_music_slider_changed)
-	else:
-		sfx_slider = slider
-		sfx_value_label = value_label
-		sfx_slider.value_changed.connect(_on_sfx_slider_changed)
+	return {"slider": slider, "value_label": value_label}
 
-func _add_display_mode_row(y: float) -> void:
-	var row_label: Label = Label.new()
+func _add_display_mode_row(parent: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+
+	var row_label := Label.new()
 	row_label.text = "Pantalla"
-	row_label.position = Vector2(30, y)
+	row_label.custom_minimum_size = Vector2(78, 0)
 	row_label.add_theme_font_size_override("font_size", 18)
 	row_label.add_theme_color_override("font_color", Color(0.88, 0.92, 1.0))
-	panel.add_child(row_label)
+	row.add_child(row_label)
 
 	display_mode_option = OptionButton.new()
-	display_mode_option.position = Vector2(120, y - 4)
-	display_mode_option.size = Vector2(330, 32)
+	display_mode_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	display_mode_option.custom_minimum_size = Vector2(0, 44)
 	display_mode_option.add_item("Pantalla completa", 0)
 	display_mode_option.add_item("Ventana", 1)
 	display_mode_option.add_item("Sin bordes", 2)
+	_sync_display_mode()
 	display_mode_option.item_selected.connect(_on_display_mode_selected)
-	panel.add_child(display_mode_option)
+	row.add_child(display_mode_option)
 
-func _build_button(text: String, position: Vector2, size: Vector2, color: Color) -> Button:
-	var button: Button = Button.new()
+func _make_button(text: String, color: Color) -> Button:
+	var button := Button.new()
 	button.text = text
-	button.position = position
-	button.size = size
-
-	var normal: StyleBoxFlat = StyleBoxFlat.new()
-	normal.bg_color = color
-	normal.corner_radius_top_left = 12
-	normal.corner_radius_top_right = 12
-	normal.corner_radius_bottom_left = 12
-	normal.corner_radius_bottom_right = 12
-	normal.border_width_bottom = 3
-	normal.border_color = color.darkened(0.35)
-
-	var hover: StyleBoxFlat = normal.duplicate()
-	hover.bg_color = color.lightened(0.12)
-
-	var pressed: StyleBoxFlat = normal.duplicate()
-	pressed.bg_color = color.darkened(0.12)
-	pressed.border_width_bottom = 1
-
-	button.add_theme_stylebox_override("normal", normal)
-	button.add_theme_stylebox_override("hover", hover)
-	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_font_size_override("font_size", 18)
-	button.add_theme_color_override("font_color", Color.WHITE)
-	panel.add_child(button)
+	button.custom_minimum_size = Vector2(0, 48)
+	UIHelpers.apply_button_styles(button, color, 12, 18, Color.WHITE)
 	return button
 
-func _reposition_panel() -> void:
-	if panel == null:
+func _update_panel_size() -> void:
+	if panel == null or root == null:
 		return
 	var viewport_size: Vector2 = root.get_viewport_rect().size
-	panel.position = (viewport_size - panel.size) / 2.0
+	panel.custom_minimum_size = Vector2(
+		clampf(viewport_size.x * PANEL_VIEWPORT_RATIO.x, PANEL_MIN_SIZE.x, PANEL_MAX_SIZE.x),
+		clampf(viewport_size.y * PANEL_VIEWPORT_RATIO.y, PANEL_MIN_SIZE.y, PANEL_MAX_SIZE.y)
+	)
 
 func _sync_slider_values() -> void:
 	if music_slider:

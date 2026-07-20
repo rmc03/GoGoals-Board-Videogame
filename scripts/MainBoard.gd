@@ -48,6 +48,7 @@ var quiz_ui: QuizPanelUI
 var pause_menu: Node
 var camera: Camera2D
 var _prev_player_pos: Vector2 = Vector2.ZERO
+var _victory_shown: bool = false
 
 func _ready() -> void:
 	_create_game_manager()
@@ -100,21 +101,25 @@ func _create_camera() -> void:
 	camera = Camera2D.new()
 	camera.name = "JugadorCamera"
 	camera.zoom = camera_zoom
-	
-	# Establecer límites de la cámara al tamaño de la pantalla original (resolución del proyecto)
-	var viewport_w: int = ProjectSettings.get_setting("display/window/size/viewport_width", 1366)
-	var viewport_h: int = ProjectSettings.get_setting("display/window/size/viewport_height", 766)
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_right = viewport_w
-	camera.limit_bottom = viewport_h
-	
-	# Para un movimiento suave 
+
+	_update_camera_limits()
+	get_viewport().size_changed.connect(_update_camera_limits)
+
+	# Para un movimiento suave
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = camera_speed
-	
+
 	add_child(camera)
 	camera.make_current()
+
+func _update_camera_limits() -> void:
+	if camera == null:
+		return
+	var visible_rect: Rect2 = get_viewport().get_visible_rect()
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = int(visible_rect.size.x)
+	camera.limit_bottom = int(visible_rect.size.y)
 
 func _process(_delta: float) -> void:
 	if game_manager and game_manager.game_state and camera:
@@ -147,8 +152,18 @@ func _connect_flow() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		_on_pause_requested()
+		_handle_back_request()
 		get_viewport().set_input_as_handled()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_handle_back_request()
+
+func _handle_back_request() -> void:
+	# No togglear pausa si ya se está mostrando la pantalla de victoria
+	if _victory_shown:
+		return
+	_on_pause_requested()
 
 func _on_dice_requested() -> void:
 	game_manager.roll_dice()
@@ -181,6 +196,7 @@ func _on_menu_requested() -> void:
 	get_tree().change_scene_to_file(Constants.SCENE_MENU_PRINCIPAL)
 
 func _on_victory(_player_index: int, time: float, turns: int) -> void:
+	_victory_shown = true
 	_on_pause_state_changed(false)
 	await get_tree().create_timer(1.5).timeout
 	var end_game_menu = preload("res://scenes/EndGameMenu.tscn").instantiate()

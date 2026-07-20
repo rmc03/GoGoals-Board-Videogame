@@ -63,6 +63,7 @@ func _ready() -> void:
 	ventana_acerca_de.visible = false
 	_set_selection_visible(false)
 	_style_menu()
+	_apply_platform_visibility()
 	_create_options_menu()
 	
 	# Initialize click audio player
@@ -81,18 +82,25 @@ func _play_click_sound() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		if options_menu and options_menu.is_open():
-			options_menu.hide_menu()
-			get_viewport().set_input_as_handled()
-		elif ventana_ranking.visible:
-			ventana_ranking.visible = false
-			get_viewport().set_input_as_handled()
-		elif ventana_acerca_de.visible:
-			ventana_acerca_de.visible = false
-			get_viewport().set_input_as_handled()
-		elif panel_seleccion.visible:
-			_set_selection_visible(false)
-			get_viewport().set_input_as_handled()
+		_handle_back_request()
+		get_viewport().set_input_as_handled()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_handle_back_request()
+
+func _handle_back_request() -> void:
+	if options_menu and options_menu.is_open():
+		options_menu.hide_menu()
+	elif ventana_ranking.visible:
+		ventana_ranking.visible = false
+	elif ventana_acerca_de.visible:
+		ventana_acerca_de.visible = false
+	elif panel_seleccion.visible:
+		_set_selection_visible(false)
+	# Si no hay ningún modal abierto: en el menú principal, "Atrás" no debe
+	# hacer nada (no hay pantalla anterior a la que volver ni se debe cerrar
+	# la app sola; Android ya permite salir con el launcher/gesto del sistema).
 
 # --- EVENTS ---
 
@@ -769,3 +777,7 @@ func _style_selection_close_button(button: Button) -> void:
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", pressed)
 	button.add_theme_stylebox_override("focus", normal)
+
+func _apply_platform_visibility() -> void:
+	if OS.get_name() == "Android" or OS.get_name() == "iOS":
+		btn_salir.visible = false
